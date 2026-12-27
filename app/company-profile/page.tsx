@@ -1,4 +1,5 @@
-import { Button, PageHeader, Progress, Section, Status, Table, cx, td, th } from "@/components/ui";
+import { Check, CircleDashed } from "lucide-react";
+import { Button, PageHeader, Ring, Section, Status, Table, cx, td, th } from "@/components/ui";
 import { profileSections, segments, services } from "@/lib/modules";
 
 const focus = [
@@ -17,24 +18,37 @@ export default function CompanyProfile() {
         actions={<Button>Try a signal against the profile</Button>}
       />
 
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="grid content-start gap-9">
+      <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid content-start gap-5">
           <Section title="Completeness">
-            <Progress label="Fields filled" value={74} max={100} note="A gap here is a sentence the system cannot write." />
+            <div className="flex items-center gap-4">
+              <Ring value={74} size={84} width={8} tone="brand" label="74% of profile fields filled">
+                <span className="num font-display text-[22px] leading-none font-semibold tracking-[-0.012em]">74%</span>
+              </Ring>
+              <p className="text-[13px] leading-snug text-muted">of fields filled. A gap here is a sentence the system cannot write.</p>
+            </div>
           </Section>
           <Section title="Sections">
-            <ul>
-              {profileSections.map((s) => (
-                <li key={s.name} className="border-b border-rule py-2 last:border-0">
-                  <div className="text-[13px] font-medium">{s.name}</div>
-                  <Status tone={s.state === "Complete" ? "verified" : "signal"}>{s.state}</Status>
-                </li>
-              ))}
+            <ul className="grid gap-1.5">
+              {profileSections.map((s) => {
+                const done = s.state === "Complete";
+                return (
+                  <li key={s.name} className="flex items-start gap-2.5 rounded-xl bg-paper px-3 py-2.5 shadow-card">
+                    <span className={cx("mt-[1px] grid h-5 w-5 shrink-0 place-items-center rounded-full", done ? "bg-verified text-white" : "bg-signal-wash text-signal-ink")} aria-hidden>
+                      {done ? <Check size={12} strokeWidth={3} /> : <CircleDashed size={12} strokeWidth={2.6} />}
+                    </span>
+                    <span>
+                      <span className="block text-[13px] leading-snug font-medium">{s.name}</span>
+                      <span className={cx("block text-[12px]", done ? "text-muted" : "text-signal-ink")}>{s.state}</span>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </Section>
         </div>
 
-        <div className="grid min-w-0 content-start gap-10">
+        <div className="grid min-w-0 content-start gap-5">
           <Section title="Service catalogue" aside={`${services.length} services, ${missing} without a pitch angle`}>
             <Table min={640}>
               <thead>
@@ -48,12 +62,12 @@ export default function CompanyProfile() {
                 {services.map((s) => (
                   <tr key={s.id}>
                     <td className={td}>
-                      <span className="font-serif text-[17px] leading-snug">{s.name}</span>
-                      <span className="num ml-2 text-[12px] text-faint">{s.id}</span>
+                      <span className="text-[14px] leading-snug font-semibold tracking-[-0.005em]">{s.name}</span>
+                      <span className="num ml-2 rounded-md bg-paper px-1.5 py-0.5 text-[11.5px] text-muted ring-1 ring-rule ring-inset">{s.id}</span>
                     </td>
                     <td className={cx(td, "max-w-[240px]")}>{s.triggers}</td>
                     <td className={cx(td, "whitespace-nowrap")}>
-                      {s.angle ? <Status tone="verified">Written</Status> : <Button variant="link">Write it</Button>}
+                      {s.angle ? <Status tone="verified">Written</Status> : <Button variant="soft">Write it</Button>}
                     </td>
                   </tr>
                 ))}
@@ -100,9 +114,9 @@ export default function CompanyProfile() {
                     <td className={cx(td, "num text-right")}>{f.target}%</td>
                     <td className={cx(td, "num text-right font-semibold")}>{f.actual}%</td>
                     <td className={cx(td, "w-56")}>
-                      <span className="relative block h-[5px] bg-rule">
-                        <span className="block h-full bg-ink" style={{ width: `${f.actual}%` }} />
-                        <span className="absolute -top-[3px] h-[11px] w-[2px] bg-signal" style={{ left: `${f.target}%` }} title="Target" />
+                      <span className="relative block h-[7px] rounded-full bg-rule">
+                        <span className="brand-grad bar-grow block h-full rounded-full" style={{ width: `${f.actual}%` }} />
+                        <span className="absolute -top-[4px] h-[15px] w-[3px] rounded-full bg-ink ring-2 ring-wash" style={{ left: `${f.target}%` }} title="Target" />
                       </span>
                     </td>
                   </tr>

@@ -1,5 +1,5 @@
 import { AddSource } from "@/components/AddSource";
-import { PageHeader, Section, Status, Table, cx, td, th, type Tone } from "@/components/ui";
+import { Meter, PageHeader, Section, Stat, Status, Table, cx, td, th, type Tone } from "@/components/ui";
 import { sources, type SourceRow } from "@/lib/data";
 
 const statusTone: Record<SourceRow["status"], Tone> = {
@@ -9,14 +9,15 @@ const statusTone: Record<SourceRow["status"], Tone> = {
   "Manual only": "signal",
 };
 
-const todayCounts = [
-  { n: "55", label: "sources" },
-  { n: "318", label: "items fetched today" },
-  { n: "14", label: "signals created today" },
-  { n: "9", label: "duplicates merged today" },
+const todayCounts: { n: string; label: string; note: string; tone: Tone }[] = [
+  { n: "55", label: "Sources", note: "46 active", tone: "brand" },
+  { n: "318", label: "Items fetched today", note: "Read and filtered", tone: "sky" },
+  { n: "14", label: "Signals created today", note: "Matched a signal type", tone: "verified" },
+  { n: "9", label: "Duplicates merged today", note: "Kept as extra sources", tone: "neutral" },
 ];
 
 export default function KnowledgeCentre() {
+  const peak = Math.max(...sources.map((s) => s.signals), 1);
   return (
     <>
       <PageHeader
@@ -26,11 +27,10 @@ export default function KnowledgeCentre() {
 
       <AddSource />
 
-      <ul className="my-9 flex flex-wrap gap-x-10 gap-y-3">
+      <ul className="my-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {todayCounts.map((c) => (
-          <li key={c.label} className="flex items-baseline gap-2">
-            <span className="num font-serif text-[30px] leading-none font-medium">{c.n}</span>
-            <span className="text-[13px] text-muted">{c.label}</span>
+          <li key={c.label}>
+            <Stat flat tone={c.tone} label={c.label} value={c.n} note={c.note} />
           </li>
         ))}
       </ul>
@@ -45,7 +45,7 @@ export default function KnowledgeCentre() {
               <th className={th}>Fetch</th>
               <th className={th}>Last success</th>
               <th className={cx(th, "text-right")}>Items</th>
-              <th className={cx(th, "text-right")}>Signals</th>
+              <th className={cx(th, "w-32")}>Signals</th>
               <th className={cx(th, "text-right")}>Pursued</th>
               <th className={cx(th, "text-right")}>Replies</th>
               <th className={th}>Status</th>
@@ -61,9 +61,14 @@ export default function KnowledgeCentre() {
                 <td className={cx(td, "whitespace-nowrap")}>{s.kind}</td>
                 <td className={cx(td, "max-w-[130px]")}>{s.readFor}</td>
                 <td className={cx(td, "whitespace-nowrap")}>{s.frequency}</td>
-                <td className={cx(td, "whitespace-nowrap", s.status === "Failing" && "text-alert")}>{s.lastSuccess}</td>
+                <td className={cx(td, "whitespace-nowrap", s.status === "Failing" && "font-medium text-alert-ink")}>{s.lastSuccess}</td>
                 <td className={cx(td, "num text-right")}>{s.items.toLocaleString("en-IN")}</td>
-                <td className={cx(td, "num text-right font-semibold")}>{s.signals}</td>
+                <td className={td}>
+                  <span className="flex items-center gap-2">
+                    <span className="num w-6 shrink-0 text-right font-semibold">{s.signals}</span>
+                    <Meter value={s.signals} max={peak} tone={s.status === "Failing" ? "alert" : "brand"} />
+                  </span>
+                </td>
                 <td className={cx(td, "num text-right")}>{s.pursued}</td>
                 <td className={cx(td, "num text-right")}>{s.replies}</td>
                 <td className={td}>

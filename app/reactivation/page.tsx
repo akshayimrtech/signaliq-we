@@ -1,7 +1,9 @@
-import { Button, Note, PageHeader, Progress, Section, Status, Table, cx, td, th, type Tone } from "@/components/ui";
+import { FileSpreadsheet } from "lucide-react";
+import { Button, Mono, Note, PageHeader, Ring, Section, Status, Table, card, cx, td, th, type Tone } from "@/components/ui";
 import { contactImport, reactivation } from "@/lib/modules";
 
-const strengthTone: Record<string, Tone> = { Strong: "verified", Medium: "ink", Weak: "neutral" };
+const strengthTone: Record<string, Tone> = { Strong: "verified", Medium: "sky", Weak: "neutral" };
+const touches = { sent: 11, target: 25 };
 
 export default function Reactivation() {
   const c = contactImport;
@@ -10,37 +12,55 @@ export default function Reactivation() {
       <PageHeader
         title="Reactivation"
         lead="Past clients, old enquiries and lost proposals. Every message refers to the work or the conversation on record, so nobody gets a blanket email."
-        actions={<Button variant="primary">Import from Excel</Button>}
+        actions={
+          <Button variant="primary">
+            <FileSpreadsheet size={15} aria-hidden />
+            Import from Excel
+          </Button>
+        }
       />
 
-      <div className="mb-10 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mb-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Section title="Last import" aside={`${c.file}, sheet “${c.sheet}”`}>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 pt-2 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {[
-              { n: c.rows, label: "rows read", action: null },
-              { n: c.matched, label: "matched by email or name", action: null },
-              { n: c.doubtful, label: "doubtful matches", action: "Decide" },
-              { n: c.toFix, label: "rows that cannot be used", action: "Open the fix list" },
+              { n: c.rows, label: "Rows read", action: null, dot: "bg-faint" },
+              { n: c.matched, label: "Matched by email or name", action: null, dot: "bg-verified" },
+              { n: c.doubtful, label: "Doubtful matches", action: "Decide", dot: "bg-signal" },
+              { n: c.toFix, label: "Rows that cannot be used", action: "Open the fix list", dot: "bg-alert" },
             ].map((x) => (
-              <div key={x.label}>
-                <dd className="num font-serif text-[28px] leading-none font-medium">{x.n.toLocaleString("en-IN")}</dd>
-                <dt className="mt-1 text-[13px] text-muted">{x.label}</dt>
+              <div key={x.label} className={cx(card, "flex flex-col")}>
+                <dt className="flex items-start gap-1.5 text-[12.5px] leading-snug text-muted">
+                  <span className={cx("mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full", x.dot)} aria-hidden />
+                  {x.label}
+                </dt>
+                <dd className="num mt-2 font-display text-[28px] leading-none font-semibold tracking-[-0.012em]">{x.n.toLocaleString("en-IN")}</dd>
                 {x.action && (
-                  <div className="mt-1">
+                  <div className="mt-2 text-[12.5px]">
                     <Button variant="link">{x.action}</Button>
                   </div>
                 )}
               </div>
             ))}
           </dl>
-          <p className="mt-4 max-w-2xl text-[12px] text-faint">
+          <p className="mt-4 max-w-2xl text-[12.5px] text-faint">
             A spreadsheet has no record ID, so rows are matched by email, then by company and contact name. A repeat import updates records and does not duplicate them.
           </p>
         </Section>
 
         <Section title="This week">
-          <Progress label="Personal touches sent" value={11} max={25} tone="signal" />
-          <div className="mt-2">
+          <div className={cx(card, "flex items-center gap-4")}>
+            <Ring value={touches.sent} max={touches.target} size={64} width={7} tone="sky" label={`${touches.sent} of ${touches.target} touches sent`}>
+              <span className="num font-display text-[19px] leading-none font-semibold tracking-[-0.012em]">{touches.sent}</span>
+            </Ring>
+            <div>
+              <div className="text-[13.5px] font-semibold">Personal touches sent</div>
+              <div className="num text-[12.5px] text-muted">
+                {touches.sent} of {touches.target} this week
+              </div>
+            </div>
+          </div>
+          <div className="mt-3">
             <Note>
               The question every message ends on: “Are you planning an investment, expansion, acquisition or customer research project where IMR can help?”
             </Note>
@@ -64,8 +84,13 @@ export default function Reactivation() {
             {reactivation.map((r) => (
               <tr key={r.contact}>
                 <td className={td}>
-                  <div className="font-medium">{r.contact}</div>
-                  <div className="text-muted">{r.company}</div>
+                  <span className="flex items-center gap-2.5">
+                    <Mono name={r.contact} size={32} round />
+                    <span>
+                      <span className="block font-medium">{r.contact}</span>
+                      <span className="block text-muted">{r.company}</span>
+                    </span>
+                  </span>
                 </td>
                 <td className={cx(td, "whitespace-nowrap")}>{r.segment}</td>
                 <td className={cx(td, "max-w-[220px]")}>{r.last}</td>
@@ -74,7 +99,7 @@ export default function Reactivation() {
                 </td>
                 <td className={cx(td, "max-w-[260px]")}>{r.reason}</td>
                 <td className={cx(td, "text-right whitespace-nowrap")}>
-                  <Button variant="link">Draft the message</Button>
+                  <Button variant="soft">Draft the message</Button>
                 </td>
               </tr>
             ))}

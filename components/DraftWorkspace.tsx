@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Note, Section, Status, Table, cx, field, td, th } from "@/components/ui";
+import { Check, Send } from "lucide-react";
+import { Button, Mono, Note, Ring, Section, Status, Table, cx, field, td, th } from "@/components/ui";
 import { claims, draft, sequence, type SignalDetail } from "@/lib/data";
 
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -28,8 +29,8 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
   }
 
   return (
-    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="grid min-w-0 content-start gap-10">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid min-w-0 content-start gap-5">
         <Section title="First email" aside={`From ${draft.from}, ${draft.fromEmail}`}>
           {state === "approved" && (
             <div className="mt-2">
@@ -44,16 +45,19 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
             </div>
           )}
 
-          <div className="mt-2 border border-rule-strong">
-            <div className="grid grid-cols-[64px_1fr] items-center gap-x-3 border-b border-rule px-4 py-2 text-[13px]">
+          <div className="mt-2 overflow-hidden rounded-2xl bg-paper shadow-card">
+            <div className="grid grid-cols-[64px_1fr] items-center gap-x-3 border-b border-rule px-5 py-3 text-[13px]">
               <span className="text-muted">To</span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-medium">{draft.to}</span>
+                <span className="flex items-center gap-2 font-medium">
+                  <Mono name={draft.to.replace(/^Dr\. /, "")} size={24} round />
+                  {draft.to}
+                </span>
                 <span className="text-muted">{draft.toEmail}</span>
                 <Status tone="verified">Valid</Status>
               </span>
             </div>
-            <div className="grid grid-cols-[64px_1fr_auto] items-center gap-x-3 border-b border-rule px-4 py-1.5 text-[13px]">
+            <div className="grid grid-cols-[64px_1fr_auto] items-center gap-x-3 border-b border-rule px-5 py-2 text-[13px]">
               <label htmlFor="subject" className="text-muted">
                 Subject
               </label>
@@ -62,9 +66,11 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
                 value={subject}
                 disabled={locked}
                 onChange={(e) => setSubject(e.target.value)}
-                className="h-8 min-w-0 bg-transparent text-[14px] font-semibold outline-none"
+                className="h-8 min-w-0 rounded-md bg-transparent text-[14.5px] font-semibold outline-none"
               />
-              <span className={cx("num text-[12px] whitespace-nowrap", subjectWords >= 8 ? "text-alert" : "text-faint")}>{subjectWords} of 7 words</span>
+              <span className={cx("num rounded-full px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap", subjectWords >= 8 ? "bg-alert-wash text-alert-ink" : "bg-wash text-muted")}>
+                {subjectWords} of 7 words
+              </span>
             </div>
             <label htmlFor="body" className="sr-only">
               Email body
@@ -75,18 +81,21 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
               disabled={locked}
               onChange={(e) => setBody(e.target.value)}
               rows={17}
-              className="block w-full resize-y bg-transparent px-4 py-3 text-[14.5px] leading-[1.65] outline-none"
+              className="block w-full resize-y bg-transparent px-5 py-4 text-[14.5px] leading-[1.7] outline-none"
             />
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button variant="primary" onClick={() => setState("approved")} disabled={locked || tooLong}>
-              Approve and send
-            </Button>
-            <Button onClick={() => setState("discarded")} disabled={locked}>
-              Discard
-            </Button>
-            <span className={cx("num ml-auto text-[12px]", bodyWords > 150 ? "text-alert" : "text-faint")}>{bodyWords} of 150 words</span>
+            <div className="flex flex-wrap items-center gap-2 border-t border-rule bg-wash/60 px-5 py-3">
+              <Button variant="primary" onClick={() => setState("approved")} disabled={locked || tooLong}>
+                <Send size={14} aria-hidden />
+                Approve and send
+              </Button>
+              <Button onClick={() => setState("discarded")} disabled={locked}>
+                Discard
+              </Button>
+              <span className="ml-auto flex items-center gap-2.5">
+                <span className={cx("num text-[12px]", bodyWords > 150 ? "text-alert-ink" : "text-muted")}>{bodyWords} of 150 words</span>
+                <Ring value={Math.min(bodyWords, 150)} max={150} size={26} width={3.5} tone={bodyWords > 150 ? "alert" : "verified"} />
+              </span>
+            </div>
           </div>
         </Section>
 
@@ -102,15 +111,17 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
             <tbody>
               {sequence.map((s, i) => (
                 <tr key={s.day}>
-                  <td className={cx(td, "num w-14 font-semibold")}>{s.day}</td>
-                  <td className={td}>{s.brief}</td>
-                  <td className={cx(td, "w-48")}>
+                  <td className={cx(td, "w-20 align-middle")}>
+                    <span className="num inline-block rounded-md bg-sky-wash px-2 text-[12px] leading-[22px] font-semibold text-sky-ink">Day {s.day}</span>
+                  </td>
+                  <td className={cx(td, "align-middle")}>{s.brief}</td>
+                  <td className={cx(td, "w-48 align-middle")}>
                     <select
                       aria-label={`Channel for day ${s.day}`}
                       value={channels[i]}
                       disabled={locked}
                       onChange={(e) => setChannels((c) => c.map((v, j) => (j === i ? e.target.value : v)))}
-                      className={cx(field, "h-7 w-full")}
+                      className={cx(field, "!h-8 w-full")}
                     >
                       <option>Email</option>
                       <option disabled>AI call (off for India)</option>
@@ -126,16 +137,16 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
         </Section>
       </div>
 
-      <aside className="grid min-w-0 content-start gap-9">
+      <aside className="grid min-w-0 content-start gap-5">
         <Section title="Project reference" aside="Project Database">
-          <ul>
+          <ul className="grid gap-2">
             {projects.map((p, i) => (
-              <li key={p.id} className={cx("border-b border-rule py-3 last:border-0", i === used && "-mx-3 border-l-[3px] border-l-signal bg-signal-wash/60 px-3")}>
+              <li key={p.id} className={cx("rounded-[14px] bg-paper p-3.5 transition-shadow duration-150", i === used ? "shadow-card ring-2 ring-brand" : "ring-1 ring-rule ring-inset")}>
                 <div className="flex items-start justify-between gap-3">
-                  <div className="text-[13px] leading-snug font-medium">{p.title}</div>
-                  <span className="num text-[13px] font-semibold" title="Similarity">
-                    {p.similarity.toFixed(2)}
-                  </span>
+                  <div className="text-[13px] leading-snug font-semibold">{p.title}</div>
+                  <Ring value={p.similarity * 100} size={34} width={3.5} tone={p.similarity >= 0.8 ? "verified" : p.similarity >= 0.7 ? "brand" : "signal"} label={`Match ${p.similarity.toFixed(2)}`}>
+                    <span className="num text-[10.5px] font-semibold">{p.similarity.toFixed(2).slice(1)}</span>
+                  </Ring>
                 </div>
                 <div className="mt-0.5 text-[12px] text-muted">
                   {p.client} <span className="num text-faint">{p.id}</span>
@@ -143,7 +154,10 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
                 <div className="text-[12px] text-muted">In the email as: {p.emailLabel}</div>
                 <div className="mt-1.5 text-[13px]">
                   {i === used ? (
-                    <span className="font-semibold text-signal-ink">In the email</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-brand-ink">
+                      <Check size={13} strokeWidth={3} aria-hidden />
+                      In the email
+                    </span>
                   ) : (
                     <Button variant="link" onClick={() => pickProject(i)} disabled={locked}>
                       Use this
@@ -156,8 +170,9 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
         </Section>
 
         <Section title="Service" aside="Company Profile">
-          <div className="pt-1 font-serif text-[18px] leading-snug">
-            {primaryService.name} <span className="num font-sans text-[12px] text-faint">{primaryService.id}</span>
+          <div className="flex flex-wrap items-center gap-2 text-[15px] leading-snug font-semibold tracking-[-0.005em]">
+            {primaryService.name}
+            <span className="num rounded-md bg-brand-wash px-1.5 text-[11.5px] leading-[20px] font-medium text-brand-ink">{primaryService.id}</span>
           </div>
           <p className="mt-0.5 text-[13px] text-muted">{primaryService.angle}</p>
           <label htmlFor="switch-service" className="mt-3 mb-1 block text-[12px] text-muted">
@@ -172,10 +187,12 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
         </Section>
 
         <Section title="Claim check" aside={`${claims.length} of ${claims.length} supported`}>
-          <ol>
+          <ol className="grid gap-3">
             {claims.map((c) => (
-              <li key={c.statement} className="flex gap-2.5 border-b border-rule py-2.5">
-                <span className="mt-[6px] h-[7px] w-[7px] shrink-0 bg-verified" aria-hidden />
+              <li key={c.statement} className="flex gap-2.5">
+                <span className="mt-[1px] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-verified text-white" aria-hidden>
+                  <Check size={11} strokeWidth={3.2} />
+                </span>
                 <span>
                   <span className="block text-[13px] leading-snug">{c.statement}</span>
                   <span className="block text-[12px] text-faint">
@@ -185,7 +202,7 @@ export function DraftWorkspace({ detail }: { detail: SignalDetail }) {
               </li>
             ))}
           </ol>
-          <p className="mt-2.5 text-[12px] text-faint">A statement with no record behind it blocks approval until it is removed or tied to a record.</p>
+          <p className="mt-3.5 text-[12px] text-faint">A statement with no record behind it blocks approval until it is removed or tied to a record.</p>
         </Section>
       </aside>
     </div>

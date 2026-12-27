@@ -492,6 +492,9 @@ export const needsYou = [
 export const today = {
   date: "Sunday 27 December 2026",
   newSignals: 14,
+  /* Signals found on each of the last 14 days; the last figure is today. */
+  trend: [6, 9, 4, 7, 11, 8, 3, 5, 10, 12, 7, 9, 11, 14],
+  trendStart: "2026-12-14",
   prospects: { done: 31, quota: 50, india: 17, international: 14 },
   sends: { done: 18, limit: 40 },
   spend: [

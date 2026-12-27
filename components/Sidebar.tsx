@@ -3,61 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { cx } from "@/components/ui";
+import { Menu, X } from "lucide-react";
+import { Ring, cx } from "@/components/ui";
+import { today } from "@/lib/data";
+import { groups, isActive, type GroupTone } from "@/lib/nav";
 
-type Item = { label: string; href: string; count?: number; urgent?: boolean };
+const iconOn: Record<GroupTone, string> = {
+  brand: "text-brand",
+  sky: "text-sky",
+  verified: "text-verified",
+  ink: "text-ink",
+};
 
-/* The navigation follows the work: find a company, reach it, win the project, run the system. */
-const groups: { label?: string; items: Item[] }[] = [
-  { items: [{ label: "Today", href: "/" }] },
-  {
-    label: "Find",
-    items: [
-      { label: "Signals", href: "/signals", count: 42 },
-      { label: "Knowledge Centre", href: "/knowledge-centre" },
-      { label: "Dossiers", href: "/dossiers" },
-    ],
-  },
-  {
-    label: "Reach",
-    items: [
-      { label: "Outreach", href: "/outreach", count: 6, urgent: true },
-      { label: "Partners", href: "/partners" },
-      { label: "Reactivation", href: "/reactivation" },
-      { label: "Associations", href: "/associations" },
-      { label: "Enquiries", href: "/enquiries", count: 2 },
-    ],
-  },
-  {
-    label: "Win",
-    items: [
-      { label: "Pipeline", href: "/pipeline" },
-      { label: "Proposals", href: "/proposals", count: 2, urgent: true },
-    ],
-  },
-  {
-    label: "Run",
-    items: [
-      { label: "Scorecard", href: "/scorecard" },
-      { label: "Learning Centre", href: "/learning" },
-      { label: "Company Profile", href: "/company-profile" },
-      { label: "Projects", href: "/projects" },
-      { label: "Settings", href: "/settings" },
-    ],
-  },
-];
-
-function Wordmark() {
-  /* A point and the ring it sends out. */
+export function Wordmark() {
+  /* A point and the rings it sends out. */
   return (
-    <Link href="/" className="flex items-center gap-2">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
-        <rect width="20" height="20" fill="#0e1726" />
-        <circle cx="7" cy="13" r="2.2" fill="#e8a33d" />
-        <path d="M7 6.2a6.8 6.8 0 0 1 6.8 6.8" fill="none" stroke="#e8a33d" strokeWidth="1.6" />
-        <path d="M7 2.6A10.4 10.4 0 0 1 17.4 13" fill="none" stroke="#ffffff" strokeWidth="1.6" opacity=".55" />
-      </svg>
-      <span className="font-serif text-[21px] leading-none font-semibold tracking-[-0.01em]">SignalIQ</span>
+    <Link href="/" className="flex items-center gap-2.5">
+      <span className="brand-grad grid h-8 w-8 place-items-center rounded-[10px] shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_6px_14px_-6px_rgb(106_77_244/0.8)]">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+          <circle cx="5" cy="13" r="2.3" fill="#fff" />
+          <path d="M5 6.6A6.4 6.4 0 0 1 11.4 13" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M5 2.2A10.8 10.8 0 0 1 15.8 13" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" opacity=".55" />
+        </svg>
+      </span>
+      <span className="font-display text-[19px] leading-none font-semibold tracking-[-0.012em]">SignalIQ</span>
     </Link>
   );
 }
@@ -65,30 +34,32 @@ function Wordmark() {
 export function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const { done, quota } = today.prospects;
 
   return (
-    <aside className="shrink-0 border-b border-rule-strong bg-wash lg:w-[212px] lg:border-r lg:border-b-0">
-      <div className="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:min-h-screen lg:flex-col lg:overflow-y-auto">
-        <div className="flex h-14 items-center justify-between px-5">
+    <aside className="shrink-0 lg:w-[248px]">
+      <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        <div className="flex h-[64px] shrink-0 items-center justify-between px-4 lg:px-5">
           <Wordmark />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="text-[13px] font-medium underline decoration-rule-strong underline-offset-4 lg:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="grid h-9 w-9 place-items-center rounded-[10px] bg-paper shadow-card lg:hidden"
           >
-            {open ? "Close" : "Menu"}
+            {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
           </button>
         </div>
 
-        <nav aria-label="Main" className={cx("px-2 pb-4 lg:block lg:flex-1", open ? "block" : "hidden")}>
+        <nav aria-label="Main" className={cx("px-3 pb-3 lg:block lg:min-h-0 lg:flex-1 lg:overflow-y-auto", open ? "block" : "hidden")}>
           {groups.map((group, gi) => (
-            <div key={gi} className={gi === 0 ? "" : "mt-4"}>
-              {group.label && <div className="px-3 pb-1 text-[11.5px] text-faint">{group.label}</div>}
-              <ul>
+            <div key={gi} className={gi === 0 ? "" : "mt-3.5"}>
+              {group.label && <div className="px-2.5 pb-1 text-[11.5px] font-medium text-faint">{group.label}</div>}
+              <ul className="grid gap-0.5">
                 {group.items.map((item) => {
-                  const active = isActive(item.href);
+                  const active = isActive(pathname, item.href);
+                  const Icon = item.icon;
                   return (
                     <li key={item.href}>
                       <Link
@@ -96,13 +67,24 @@ export function Sidebar() {
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cx(
-                          "flex items-center justify-between border-l-[3px] py-[5px] pr-3 pl-[9px] text-[13.5px]",
-                          active ? "border-signal bg-paper font-semibold text-ink" : "border-transparent text-ink/80 hover:bg-paper/70 hover:text-ink",
+                          "group flex h-[31px] items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] transition-colors duration-150",
+                          active ? "bg-paper font-semibold text-ink shadow-card" : "text-ink/75 hover:bg-paper/70 hover:text-ink",
                         )}
                       >
-                        {item.label}
+                        <Icon
+                          size={16}
+                          strokeWidth={active ? 2.1 : 1.8}
+                          aria-hidden
+                          className={cx("shrink-0 transition-colors", active ? iconOn[group.tone] : "text-faint group-hover:text-muted")}
+                        />
+                        <span className="flex-1 truncate">{item.label}</span>
                         {item.count !== undefined && (
-                          <span className={cx("num text-[12px]", item.urgent ? "font-semibold text-signal-ink" : "font-normal text-faint")}>
+                          <span
+                            className={cx(
+                              "num rounded-full px-1.5 text-[11px] leading-[18px] font-semibold",
+                              item.urgent ? "bg-signal-wash text-signal-ink" : "text-faint",
+                            )}
+                          >
                             {item.count}
                           </span>
                         )}
@@ -115,9 +97,25 @@ export function Sidebar() {
           ))}
         </nav>
 
-        <div className={cx("border-t border-rule-strong px-5 py-3 lg:block", open ? "block" : "hidden")}>
-          <div className="text-[13px] font-medium">Akshay Patil</div>
-          <div className="text-[12px] text-muted">Introspective Market Research</div>
+        <div className={cx("shrink-0 px-3 pt-1 pb-3 lg:block", open ? "block" : "hidden")}>
+          <Link href="/scorecard" className="flex items-center gap-3 rounded-2xl bg-paper p-3 shadow-card transition-shadow duration-150 hover:shadow-lift">
+            <Ring value={done} max={quota} size={42} width={4.5} tone="brand" label={`${done} of ${quota} prospects worked today`}>
+              <span className="num text-[11px] font-semibold">{Math.round((done / quota) * 100)}%</span>
+            </Ring>
+            <span className="min-w-0">
+              <span className="block text-[12.5px] leading-tight font-semibold">Today&rsquo;s target</span>
+              <span className="num block text-[12px] text-muted">
+                {done} of {quota} prospects
+              </span>
+            </span>
+          </Link>
+          <div className="mt-2 flex items-center gap-2.5 px-2 py-2">
+            <span className="brand-grad grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11.5px] font-semibold text-white">AP</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] leading-tight font-semibold">Akshay Patil</span>
+              <span className="block truncate text-[12px] text-muted">Introspective Market Research</span>
+            </span>
+          </div>
         </div>
       </div>
     </aside>

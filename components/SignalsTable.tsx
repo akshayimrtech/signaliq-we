@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
-import { Confidence, Fit, Status, cx, field, td, th, type Tone } from "@/components/ui";
+import { SearchX } from "lucide-react";
+import { Confidence, Fit, Mono, Status, cx, field, th, type Tone } from "@/components/ui";
+import { typeLook } from "@/components/SignalType";
 import { daysOld, longDate, signalTypes, signals, typeName, type SignalTypeKey, type Stage } from "@/lib/data";
 
 const views = [
@@ -12,9 +14,9 @@ const views = [
 ];
 
 const stageTone: Record<Stage, Tone> = {
-  New: "signal",
-  Compatible: "ink",
-  "Contact found": "ink",
+  New: "brand",
+  Compatible: "sky",
+  "Contact found": "sky",
   "Awaiting approval": "signal",
   Sent: "neutral",
   Replied: "verified",
@@ -23,6 +25,8 @@ const stageTone: Record<Stage, Tone> = {
 
 const industries = ["All industries", ...Array.from(new Set(signals.map((s) => s.industry))).sort()];
 const countries = ["All locations", ...Array.from(new Set(signals.map((s) => s.country))).sort()];
+
+const cell = "px-3 py-3 align-middle text-[13px] transition-colors duration-150 group-hover:bg-wash first:rounded-l-[14px] first:pl-3 last:rounded-r-[14px]";
 
 export function SignalsTable() {
   const [view, setView] = useState("all");
@@ -47,27 +51,56 @@ export function SignalsTable() {
 
   const days = useMemo(() => Array.from(new Set(rows.map((r) => r.eventDate))), [rows]);
   const toggle = (key: SignalTypeKey) => setTypes((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]));
+  const clear = () => {
+    setView("all");
+    setTypes([]);
+    setIndustry(industries[0]);
+    setCountry(countries[0]);
+    setConfidence("Any confidence");
+  };
+
+  const empty = (
+    <div className="py-14 text-center">
+      <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-wash text-muted">
+        <SearchX size={20} aria-hidden />
+      </span>
+      <p className="text-[14px] font-semibold">No signals match these filters</p>
+      <p className="mt-0.5 text-[13px] text-muted">Remove a filter to see more.</p>
+      <button type="button" onClick={clear} className="btn-secondary mt-4 h-9 rounded-[10px] px-3.5 text-[13px] font-medium">
+        Clear all filters
+      </button>
+    </div>
+  );
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap gap-x-6 gap-y-1 border-b border-rule-strong" role="tablist" aria-label="Saved views">
-        {views.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            role="tab"
-            aria-selected={view === v.id}
-            onClick={() => setView(v.id)}
-            className={cx("-mb-px border-b-2 pb-2 text-[13px]", view === v.id ? "border-ink font-semibold" : "border-transparent text-muted hover:text-ink")}
-          >
-            {v.label}
-          </button>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-wash p-1" role="tablist" aria-label="Saved views">
+          {views.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={view === v.id}
+              onClick={() => setView(v.id)}
+              className={cx(
+                "h-8 rounded-[10px] px-3 text-[13px] transition-colors duration-150",
+                view === v.id ? "bg-paper font-semibold text-ink shadow-card" : "text-muted hover:text-ink",
+              )}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-[13px] text-muted">
+          Showing <span className="num font-semibold text-ink">{rows.length}</span> of {signals.length}
+        </span>
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-2">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
         {signalTypes.map((t) => {
           const on = types.includes(t.key);
+          const { icon: Icon, text, wash } = typeLook[t.key];
           return (
             <button
               key={t.key}
@@ -75,15 +108,19 @@ export function SignalsTable() {
               aria-pressed={on}
               onClick={() => toggle(t.key)}
               className={cx(
-                "h-8 rounded-[3px] border px-2.5 text-[13px] transition-colors",
-                on ? "border-ink bg-ink text-white" : "border-rule-strong hover:border-ink",
+                "inline-flex h-9 items-center gap-1.5 rounded-full pr-2.5 pl-2.5 text-[13px] ring-1 transition-colors duration-150 ring-inset",
+                on ? cx(wash, "font-semibold text-ink ring-transparent") : "bg-paper text-ink/80 ring-rule-strong hover:bg-wash",
               )}
             >
-              {t.name} <span className={cx("num ml-1", on ? "text-white/60" : "text-faint")}>{signals.filter((s) => s.type === t.key).length}</span>
+              <Icon size={14} strokeWidth={2} className={text} aria-hidden />
+              {t.name}
+              <span className={cx("num text-[12px]", on ? "text-ink/60" : "text-faint")}>{signals.filter((s) => s.type === t.key).length}</span>
             </button>
           );
         })}
-        <span className="mx-1 hidden h-5 w-px bg-rule-strong lg:block" aria-hidden />
+      </div>
+
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <select aria-label="Industry" className={field} value={industry} onChange={(e) => setIndustry(e.target.value)}>
           {industries.map((i) => <option key={i}>{i}</option>)}
         </select>
@@ -93,25 +130,69 @@ export function SignalsTable() {
         <select aria-label="Confidence" className={field} value={confidence} onChange={(e) => setConfidence(e.target.value)}>
           {["Any confidence", "High", "Medium", "Low"].map((c) => <option key={c}>{c}</option>)}
         </select>
-        <span className="ml-auto text-[13px] text-muted">
-          <span className="num font-semibold text-ink">{rows.length}</span> of {signals.length}
-        </span>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] table-fixed border-collapse">
+      {/* Below a laptop width the list is cards; a seven-column table does not fit a phone. */}
+      <div className="lg:hidden">
+        {days.map((day) => (
+          <section key={day} className="mt-5 first:mt-2">
+            <h3 className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold">
+              {daysOld(day) <= 7 && <span className="live-dot text-brand" aria-hidden />}
+              {longDate(day)}
+              <span className="font-normal text-faint">{daysOld(day)} days ago</span>
+            </h3>
+            <ul className="grid gap-2.5">
+              {rows.filter((r) => r.eventDate === day).map((s) => {
+                const { icon: Icon, text } = typeLook[s.type];
+                return (
+                  <li key={s.id} className="relative rounded-2xl bg-wash p-4">
+                    <div className="flex gap-3">
+                      <Mono name={s.company} size={38} />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[12.5px] text-muted">
+                          <span className="font-semibold text-ink">{s.company}</span>
+                          <span className="ml-2">{s.industry}</span>
+                        </div>
+                        <Link href={`/signals/${s.id}`} className="mt-0.5 block text-[14.5px] leading-snug font-medium tracking-[-0.005em] after:absolute after:inset-0 after:rounded-2xl">
+                          {s.headline}
+                        </Link>
+                      </div>
+                      <Fit value={s.fit} />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px] text-muted">
+                      <span className="inline-flex items-center gap-1.5 text-ink/80">
+                        <Icon size={14} strokeWidth={2} className={text} aria-hidden />
+                        {typeName(s.type)}
+                      </span>
+                      <span>
+                        {s.city}, {s.country}
+                      </span>
+                      <Confidence level={s.confidence} />
+                      <Status tone={stageTone[s.stage]}>{s.stage}</Status>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        {rows.length === 0 && empty}
+      </div>
+
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="w-full min-w-[960px] table-fixed border-separate border-spacing-0">
           <colgroup>
             <col />
-            <col className="w-[140px]" />
-            <col className="w-[140px]" />
-            <col className="w-[100px]" />
+            <col className="w-[176px]" />
+            <col className="w-[132px]" />
             <col className="w-[104px]" />
-            <col className="w-[150px]" />
-            <col className="w-[104px]" />
+            <col className="w-[64px]" />
+            <col className="w-[156px]" />
+            <col className="w-[140px]" />
           </colgroup>
           <thead>
             <tr>
-              <th className={th}>Company and event</th>
+              <th className={cx(th, "first:pl-3")}>Company and event</th>
               <th className={th}>Type</th>
               <th className={th}>Location</th>
               <th className={th}>Confidence</th>
@@ -124,39 +205,71 @@ export function SignalsTable() {
             {days.map((day) => (
               <Fragment key={day}>
                 <tr>
-                  <th colSpan={7} scope="rowgroup" className="border-b border-rule bg-wash px-3 py-1.5 text-left text-[12px] font-semibold">
-                    {longDate(day)}
-                    <span className="ml-2 font-normal text-muted">{daysOld(day)} days ago</span>
+                  <th colSpan={7} scope="rowgroup" className="pt-4 pb-1.5 pl-3 text-left">
+                    <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold">
+                      {daysOld(day) <= 7 && <span className="live-dot text-brand" aria-hidden />}
+                      {longDate(day)}
+                      <span className="font-normal text-faint">{daysOld(day)} days ago</span>
+                    </span>
                   </th>
                 </tr>
-                {rows.filter((r) => r.eventDate === day).map((s) => (
-                  <tr key={s.id} className="group hover:bg-wash/60">
-                    <td className={cx(td, "!pl-0")}>
-                      <div className={cx("border-l-[3px] pl-3", daysOld(s.eventDate) <= 7 ? "border-signal" : "border-transparent")}>
-                        <div className="text-[13px] font-semibold">{s.company}</div>
-                        <Link href={`/signals/${s.id}`} className="font-serif text-[16.5px] leading-snug decoration-rule-strong underline-offset-4 group-hover:underline">
-                          {s.headline}
-                        </Link>
-                        <div className="mt-0.5 text-[12px] text-faint">
-                          {s.sources.length} {s.sources.length === 1 ? "source" : "sources"}, {s.industry}
+                {rows.filter((r) => r.eventDate === day).map((s) => {
+                  const { icon: Icon, text } = typeLook[s.type];
+                  return (
+                    <tr key={s.id} className="group relative">
+                      <td className={cell}>
+                        <div className="flex items-center gap-3">
+                          <Mono name={s.company} size={38} />
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] text-muted">
+                              <span className="font-semibold text-ink">{s.company}</span>
+                              <span className="ml-2">{s.industry}</span>
+                            </div>
+                            <Link href={`/signals/${s.id}`} className="block text-[14.5px] leading-snug font-medium tracking-[-0.005em] after:absolute after:inset-0">
+                              {s.headline}
+                            </Link>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className={cx(td, "max-w-[150px]")}>{typeName(s.type)}</td>
-                    <td className={td}>{s.city}, {s.country}</td>
-                    <td className={td}><Confidence level={s.confidence} /></td>
-                    <td className={td}><Fit value={s.fit} /></td>
-                    <td className={td}><Status tone={stageTone[s.stage]}>{s.stage}</Status></td>
-                    <td className={cx(td, !s.owner && "text-faint")}>{s.owner ?? "Unassigned"}</td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className={cell}>
+                        <span className="flex items-start gap-1.5 leading-snug">
+                          <Icon size={14} strokeWidth={2} className={cx("mt-[2px] shrink-0", text)} aria-hidden />
+                          {typeName(s.type)}
+                        </span>
+                      </td>
+                      <td className={cx(cell, "text-muted")}>
+                        {s.city}, {s.country}
+                      </td>
+                      <td className={cell}>
+                        <Confidence level={s.confidence} />
+                      </td>
+                      <td className={cell}>
+                        <Fit value={s.fit} />
+                      </td>
+                      <td className={cell}>
+                        <Status tone={stageTone[s.stage]}>{s.stage}</Status>
+                      </td>
+                      <td className={cell}>
+                        {s.owner ? (
+                          <span className="flex items-center gap-2">
+                            <Mono name={s.owner} size={24} round />
+                            <span className="truncate">{s.owner}</span>
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-2 text-faint">
+                            <span className="h-6 w-6 shrink-0 rounded-full border border-dashed border-rule-strong" aria-hidden />
+                            Unassigned
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </Fragment>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-[13px] text-muted">
-                  No signals match these filters. Clear a filter, or fetch the sources again.
-                </td>
+                <td colSpan={7}>{empty}</td>
               </tr>
             )}
           </tbody>

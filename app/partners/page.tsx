@@ -1,5 +1,9 @@
-import { Button, KV, PageHeader, Progress, Section, Table, cx, td, th } from "@/components/ui";
+import { Button, KV, Mono, PageHeader, Ring, Section, Status, Table, card, cardHover, cx, td, th } from "@/components/ui";
 import { lanes, partnerStages, partnerTargets, partners, touches } from "@/lib/modules";
+
+/* From first contact to a live introduction: blue to green. */
+const stageColour = ["#2f80ff", "#2b93ee", "#22a5cf", "#18a9a0", "#12a676"];
+const laneTone = ["brand", "sky", "verified"] as const;
 
 export default function Partners() {
   return (
@@ -15,34 +19,51 @@ export default function Partners() {
         }
       />
 
-      <div className="mb-10 grid gap-x-12 sm:grid-cols-3">
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
         {partnerTargets.map((t) => (
-          <Progress key={t.label} label={t.label} value={t.value} max={t.max} tone="signal" />
+          <div key={t.label} className="flex items-center gap-4 rounded-[18px] bg-wash p-4">
+            <Ring value={t.value} max={t.max} size={60} width={6.5} tone={t.value >= t.max ? "verified" : "sky"} label={`${t.value} of ${t.max}`}>
+              <span className="num font-display text-[17px] leading-none font-semibold tracking-[-0.012em]">{t.value}</span>
+            </Ring>
+            <div>
+              <div className="text-[13.5px] leading-snug font-semibold">{t.label}</div>
+              <div className="num text-[12.5px] text-muted">
+                {t.value} of a target of {t.max}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
       <Section title="By stage" aside={`${partners.length} firms in work`}>
         <div className="overflow-x-auto">
-          <div className="grid min-w-[980px] grid-cols-5 gap-x-6">
-            {partnerStages.map((stage) => {
+          <div className="grid min-w-[1000px] grid-cols-5 gap-3">
+            {partnerStages.map((stage, i) => {
               const list = partners.filter((p) => p.stage === stage);
               return (
-                <div key={stage}>
-                  <div className="flex items-baseline justify-between border-b border-rule-strong py-2 text-[12px]">
-                    <span className="font-medium text-muted">{stage}</span>
-                    <span className="num text-faint">{list.length}</span>
+                <div key={stage} className="min-w-0">
+                  <span className="block h-1 rounded-full" style={{ background: stageColour[i] }} aria-hidden />
+                  <div className="mt-2.5 mb-2.5 flex items-baseline justify-between gap-2">
+                    <h3 className="text-[13px] leading-tight font-semibold">{stage}</h3>
+                    <span className="num rounded-full bg-paper px-1.5 text-[11px] leading-[18px] font-semibold text-muted">{list.length}</span>
                   </div>
-                  <ul>
-                    {list.map((p) => (
-                      <li key={p.firm} className="border-b border-rule py-2.5">
-                        <div className="text-[13px] leading-snug font-medium">{p.firm}</div>
-                        <div className="text-[12px] text-muted">
-                          {p.category}, {p.city}
-                        </div>
-                        <div className={cx("mt-1 text-[12px]", p.next.includes("Approve") || p.next.includes("due") ? "text-signal-ink" : "text-faint")}>{p.next}</div>
-                      </li>
-                    ))}
-                    {list.length === 0 && <li className="py-2.5 text-[12px] text-faint">None</li>}
+                  <ul className="grid gap-2.5">
+                    {list.map((p) => {
+                      const yours = p.next.includes("Approve") || p.next.includes("due");
+                      return (
+                        <li key={p.firm} className={cx(card, cardHover, "!p-3.5")}>
+                          <div className="flex items-center gap-2.5">
+                            <Mono name={p.firm} size={30} />
+                            <div className="min-w-0 text-[13px] leading-tight font-semibold">{p.firm}</div>
+                          </div>
+                          <div className="mt-2 text-[12.5px] leading-snug text-muted">
+                            {p.category}, {p.city}
+                          </div>
+                          <p className={cx("mt-2.5 rounded-[10px] px-2.5 py-1.5 text-[12px] leading-snug", yours ? "bg-signal-wash text-signal-ink" : "bg-wash text-muted")}>{p.next}</p>
+                        </li>
+                      );
+                    })}
+                    {list.length === 0 && <li className="rounded-2xl border border-dashed border-rule-strong px-3 py-5 text-center text-[12.5px] text-faint">No firms here yet</li>}
                   </ul>
                 </div>
               );
@@ -51,7 +72,7 @@ export default function Partners() {
         </div>
       </Section>
 
-      <Section title="Touches due" aside="A touch goes out only with a real reason" className="mt-10">
+      <Section title="Touches due" aside="A touch goes out only with a real reason" className="mt-5">
         <Table min={760}>
           <thead>
             <tr>
@@ -66,29 +87,32 @@ export default function Partners() {
             {touches.map((t) => (
               <tr key={t.firm}>
                 <td className={td}>
-                  <div className="font-medium">{t.firm}</div>
-                  <div className="text-muted">{t.category}</div>
+                  <span className="flex items-center gap-2.5">
+                    <Mono name={t.firm} size={32} />
+                    <span>
+                      <span className="block font-medium">{t.firm}</span>
+                      <span className="block text-muted">{t.category}</span>
+                    </span>
+                  </span>
                 </td>
-                <td className={cx(td, "num whitespace-nowrap", t.due.startsWith("Overdue") && "text-alert")}>{t.due}</td>
-                <td className={cx(td, "whitespace-nowrap")}>{t.cadence}</td>
-                <td className={cx(td, "max-w-sm", t.reason.startsWith("No real") && "text-muted")}>{t.reason}</td>
-                <td className={cx(td, "text-right whitespace-nowrap")}>{!t.reason.startsWith("No real") && <Button variant="link">Draft the touch</Button>}</td>
+                <td className={cx(td, "num align-middle whitespace-nowrap")}>{t.due.startsWith("Overdue") ? <Status tone="alert">{t.due}</Status> : t.due}</td>
+                <td className={cx(td, "align-middle whitespace-nowrap")}>{t.cadence}</td>
+                <td className={cx(td, "max-w-sm align-middle", t.reason.startsWith("No real") && "text-muted")}>{t.reason}</td>
+                <td className={cx(td, "text-right align-middle whitespace-nowrap")}>{!t.reason.startsWith("No real") && <Button variant="soft">Draft the touch</Button>}</td>
               </tr>
             ))}
           </tbody>
         </Table>
       </Section>
 
-      <Section title="Lanes and playbooks" aside="20 categories in three lanes" className="mt-10">
-        <div className="grid gap-x-10 gap-y-8 pt-1 lg:grid-cols-3">
-          {lanes.map((lane) => (
-            <div key={lane.n}>
-              <h3 className="font-serif text-[20px] leading-snug">
-                <span className="num mr-2 font-sans text-[12px] text-faint">Lane {lane.n}</span>
-                {lane.name}
-              </h3>
-              <p className="mt-1 text-[13px] text-muted">{lane.approach}</p>
-              <div className="mt-2">
+      <Section title="Lanes and playbooks" aside="20 categories in three lanes" className="mt-5">
+        <div className="grid gap-3 lg:grid-cols-3">
+          {lanes.map((lane, i) => (
+            <div key={lane.n} className={cx(card, "!p-5")}>
+              <Status tone={laneTone[i % 3]}>Lane {lane.n}</Status>
+              <h3 className="mt-2.5 font-display text-[19px] leading-snug font-semibold tracking-[-0.012em]">{lane.name}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">{lane.approach}</p>
+              <div className="mt-4">
                 <KV
                   stack
                   rows={[

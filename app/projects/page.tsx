@@ -1,7 +1,7 @@
-import { Button, PageHeader, Section, Status, Table, cx, td, th, type Tone } from "@/components/ui";
+import { Button, PageHeader, Section, Stat, Status, Table, cx, td, th, type Tone } from "@/components/ui";
 import { projectRows } from "@/lib/modules";
 
-const permissionTone: Record<string, Tone> = { "Name the client": "verified", Anonymise: "ink", "Do not reference": "alert" };
+const permissionTone: Record<string, Tone> = { "Name the client": "verified", Anonymise: "sky", "Do not reference": "alert" };
 
 export default function Projects() {
   return (
@@ -16,6 +16,13 @@ export default function Projects() {
           </>
         }
       />
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat flat tone="brand" label="Projects on record" value={projectRows.length} note="Each one a possible reference" />
+        <Stat flat tone="verified" label="Client can be named" value={projectRows.filter((p) => p.permission === "Name the client").length} note="Named in emails" />
+        <Stat flat tone="sky" label="Times cited" value={projectRows.reduce((n, p) => n + p.cited, 0)} note="In emails and proposals" />
+        <Stat flat tone="verified" label="Replies after a citation" value={projectRows.reduce((n, p) => n + p.replies, 0)} note="Across all projects" />
+      </div>
 
       <Section title="Project Database" aside={`${projectRows.length} projects`}>
         <Table min={940}>
@@ -35,8 +42,8 @@ export default function Projects() {
             {projectRows.map((p) => (
               <tr key={p.id}>
                 <td className={cx(td, "max-w-[300px]")}>
-                  <div className="font-serif text-[16.5px] leading-snug">{p.title}</div>
-                  <div className="text-[12px] text-faint">
+                  <div className="text-[14px] leading-snug font-semibold tracking-[-0.005em]">{p.title}</div>
+                  <div className="mt-0.5 text-[12px] text-faint">
                     <span className="num">{p.id}</span>, {p.industry}
                   </div>
                 </td>
@@ -48,7 +55,7 @@ export default function Projects() {
                   <Status tone={permissionTone[p.permission]}>{p.permission}</Status>
                 </td>
                 <td className={cx(td, "num text-right")}>{p.cited}</td>
-                <td className={cx(td, "num text-right font-semibold")}>{p.replies}</td>
+                <td className={cx(td, "text-right")}>{p.replies > 0 ? <Status tone="verified">{p.replies}</Status> : <span className="num text-faint">0</span>}</td>
               </tr>
             ))}
           </tbody>

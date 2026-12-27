@@ -1,8 +1,13 @@
-import { Meter, Note, PageHeader, Progress, Section, Table, cx, td, th } from "@/components/ui";
+import { Meter, Mono, Note, PageHeader, Ring, Section, Status, Table, cx, td, th } from "@/components/ui";
 import { lakh } from "@/lib/data";
 import { channelResults, month, weekly } from "@/lib/modules";
 
 export default function Scorecard() {
+  const onTarget = weekly.filter((w) => w.actual >= w.target).length;
+  const bookingShare = Math.round((month.signed / month.bookingsTarget) * 100);
+  const budgetShare = Math.round((month.spent / month.budget) * 100);
+  const peak = Math.max(...channelResults.map((c) => c.prospects));
+
   return (
     <>
       <PageHeader
@@ -10,43 +15,78 @@ export default function Scorecard() {
         lead="The Monday review: this week’s activity against target by owner, then what each channel turned into. Activity is only the first column; signed business is the last."
       />
 
-      <div className="mb-10 grid gap-x-12 gap-y-2 border-y-2 border-ink py-3 sm:grid-cols-2">
-        <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-3">
-            <span className="text-[13px]">Signed bookings, December</span>
-            <span className="num font-serif text-[24px] leading-none font-medium">
-              {lakh(month.signed)} <span className="font-sans text-[13px] font-normal text-muted">of {lakh(month.bookingsTarget)}</span>
-            </span>
+      <div className="mb-5 grid gap-3 md:grid-cols-3">
+        <div className="flex items-center gap-4 rounded-[18px] bg-wash p-4">
+          <Ring value={month.signed} max={month.bookingsTarget} size={76} width={8} tone="verified" label={`${bookingShare}% of the bookings target`}>
+            <span className="num font-display text-[18px] leading-none font-semibold tracking-[-0.012em]">{bookingShare}%</span>
+          </Ring>
+          <div>
+            <div className="text-[12.5px] text-muted">Signed bookings, December</div>
+            <div className="num mt-1 font-display text-[26px] leading-none font-semibold tracking-[-0.012em]">{lakh(month.signed)}</div>
+            <div className="num mt-1 text-[12.5px] text-muted">of {lakh(month.bookingsTarget)}</div>
           </div>
-          <Meter value={month.signed} max={month.bookingsTarget} tone="verified" />
         </div>
-        <Progress label="Budget spent, December (excluding salaries)" value={month.spent} max={month.budget} prefix="₹" />
+        <div className="flex items-center gap-4 rounded-[18px] bg-wash p-4">
+          <Ring value={month.spent} max={month.budget} size={76} width={8} tone="brand" label={`${budgetShare}% of the budget spent`}>
+            <span className="num font-display text-[18px] leading-none font-semibold tracking-[-0.012em]">{budgetShare}%</span>
+          </Ring>
+          <div>
+            <div className="text-[12.5px] text-muted">Budget spent, December</div>
+            <div className="num mt-1 font-display text-[26px] leading-none font-semibold tracking-[-0.012em]">₹{month.spent.toLocaleString("en-IN")}</div>
+            <div className="num mt-1 text-[12.5px] text-muted">of ₹{month.budget.toLocaleString("en-IN")}, excluding salaries</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-4 rounded-[18px] bg-wash p-4">
+          <Ring value={onTarget} max={weekly.length} size={76} width={8} tone="signal" label={`${onTarget} of ${weekly.length} weekly targets met`}>
+            <span className="num font-display text-[18px] leading-none font-semibold tracking-[-0.012em]">
+              {onTarget}/{weekly.length}
+            </span>
+          </Ring>
+          <div>
+            <div className="text-[12.5px] text-muted">Weekly targets met</div>
+            <div className="num mt-1 font-display text-[26px] leading-none font-semibold tracking-[-0.012em]">
+              {onTarget} of {weekly.length}
+            </div>
+            <div className="mt-1 text-[12.5px] text-muted">Week of 21 December</div>
+          </div>
+        </div>
       </div>
 
       <Section title="Week of 21 December" aside="Filled in from what the system recorded">
-        <Table min={760}>
+        <Table min={780}>
           <thead>
             <tr>
               <th className={th}>Measure</th>
               <th className={th}>Owner</th>
               <th className={cx(th, "text-right")}>Target</th>
               <th className={cx(th, "text-right")}>Actual</th>
+              <th className={cx(th, "w-56")}>Progress</th>
               <th className={cx(th, "text-right")}>Gap</th>
-              <th className={th}></th>
             </tr>
           </thead>
           <tbody>
             {weekly.map((w) => {
               const gap = w.actual - w.target;
+              const share = w.actual / w.target;
               return (
                 <tr key={w.measure}>
-                  <td className={cx(td, "font-medium")}>{w.measure}</td>
-                  <td className={cx(td, "whitespace-nowrap")}>{w.owner}</td>
-                  <td className={cx(td, "num text-right")}>{w.target}</td>
-                  <td className={cx(td, "num text-right font-semibold")}>{w.actual}</td>
-                  <td className={cx(td, "num text-right", gap < 0 ? "text-alert" : "text-verified-ink")}>{gap === 0 ? "On target" : gap}</td>
-                  <td className={cx(td, "w-48")}>
-                    <Meter value={w.actual} max={w.target} tone={gap < 0 ? "signal" : "verified"} />
+                  <td className={cx(td, "align-middle font-medium")}>{w.measure}</td>
+                  <td className={cx(td, "align-middle whitespace-nowrap")}>
+                    <span className="flex items-center gap-2">
+                      <Mono name={w.owner} size={24} round />
+                      {w.owner}
+                    </span>
+                  </td>
+                  <td className={cx(td, "num text-right align-middle text-muted")}>{w.target}</td>
+                  <td className={cx(td, "num text-right align-middle font-semibold")}>{w.actual}</td>
+                  <td className={cx(td, "align-middle")}>
+                    <span className="flex items-center gap-2.5">
+                      <Meter value={w.actual} max={w.target} tone={gap >= 0 ? "verified" : share >= 0.6 ? "brand" : "signal"} />
+                      <span className="num w-9 shrink-0 text-right text-[12px] text-muted">{Math.round(share * 100)}%</span>
+                    </span>
+                  </td>
+                  <td className={cx(td, "text-right align-middle")}>
+                    {gap >= 0 ? <Status tone="verified">On target</Status> : <Status tone={share >= 0.6 ? "neutral" : "signal"}>{Math.abs(gap)} short</Status>}
                   </td>
                 </tr>
               );
@@ -55,12 +95,12 @@ export default function Scorecard() {
         </Table>
       </Section>
 
-      <Section title="What each channel turned into" aside="Since 1 December" className="mt-10">
-        <Table min={820}>
+      <Section title="What each channel turned into" aside="Since 1 December" className="mt-5">
+        <Table min={860}>
           <thead>
             <tr>
               <th className={th}>Channel</th>
-              <th className={cx(th, "text-right")}>Reached</th>
+              <th className={cx(th, "w-52")}>Reached</th>
               <th className={cx(th, "text-right")}>Replies</th>
               <th className={cx(th, "text-right")}>Qualified</th>
               <th className={cx(th, "text-right")}>Proposals</th>
@@ -71,13 +111,20 @@ export default function Scorecard() {
           <tbody>
             {channelResults.map((c) => (
               <tr key={c.channel}>
-                <td className={cx(td, "font-medium")}>{c.channel}</td>
-                <td className={cx(td, "num text-right")}>{c.prospects}</td>
-                <td className={cx(td, "num text-right")}>{c.replies}</td>
-                <td className={cx(td, "num text-right")}>{c.qualified}</td>
-                <td className={cx(td, "num text-right")}>{c.proposals}</td>
-                <td className={cx(td, "num text-right font-semibold", c.won > 0 && "text-verified-ink")}>{c.won}</td>
-                <td className={cx(td, c.baseline.startsWith("No") && "text-faint")}>{c.baseline}</td>
+                <td className={cx(td, "align-middle font-medium")}>{c.channel}</td>
+                <td className={cx(td, "align-middle")}>
+                  <span className="flex items-center gap-2.5">
+                    <span className="num w-8 shrink-0 text-right font-semibold">{c.prospects}</span>
+                    <Meter value={c.prospects} max={peak} tone="brand" />
+                  </span>
+                </td>
+                <td className={cx(td, "num text-right align-middle")}>{c.replies}</td>
+                <td className={cx(td, "num text-right align-middle")}>{c.qualified}</td>
+                <td className={cx(td, "num text-right align-middle")}>{c.proposals}</td>
+                <td className={cx(td, "text-right align-middle")}>
+                  {c.won > 0 ? <Status tone="verified">{c.won} won</Status> : <span className="num text-faint">0</span>}
+                </td>
+                <td className={cx(td, "align-middle", c.baseline.startsWith("No") && "text-faint")}>{c.baseline}</td>
               </tr>
             ))}
           </tbody>

@@ -1,9 +1,9 @@
-import { Button, PageHeader, Progress, Section, Status, Table, cx, td, th, type Tone } from "@/components/ui";
+import { Button, Mono, PageHeader, Ring, Section, Status, Table, cx, td, th, type Tone } from "@/components/ui";
 import { associationTargets, associations, sessions } from "@/lib/modules";
 
 const statusTone: Record<string, Tone> = {
   "Session agreed": "verified",
-  Approached: "ink",
+  Approached: "sky",
   "Contact to find": "signal",
   "Not started": "neutral",
 };
@@ -17,9 +17,19 @@ export default function Associations() {
         actions={<Button variant="primary">Plan a session</Button>}
       />
 
-      <div className="mb-10 grid gap-x-12 sm:grid-cols-2 lg:max-w-3xl">
+      <div className="mb-5 grid gap-3 sm:grid-cols-2">
         {associationTargets.map((t) => (
-          <Progress key={t.label} label={t.label} value={t.value} max={t.max} tone="signal" />
+          <div key={t.label} className="flex items-center gap-4 rounded-[18px] bg-wash p-4">
+            <Ring value={t.value} max={t.max} size={60} width={6.5} tone={t.value >= t.max ? "verified" : "sky"} label={`${t.value} of ${t.max}`}>
+              <span className="num font-display text-[17px] leading-none font-semibold tracking-[-0.012em]">{t.value}</span>
+            </Ring>
+            <div>
+              <div className="text-[13.5px] leading-snug font-semibold">{t.label}</div>
+              <div className="num text-[12.5px] text-muted">
+                {t.value} of a target of {t.max}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
@@ -39,11 +49,13 @@ export default function Associations() {
             {sessions.map((s) => (
               <tr key={s.topic}>
                 <td className={td}>
-                  <div className="font-serif text-[17px] leading-snug">{s.topic}</div>
-                  <div className="text-[12px] text-faint">Leads to: {s.service}</div>
+                  <div className="text-[14px] leading-snug font-semibold tracking-[-0.005em]">{s.topic}</div>
+                  <div className="mt-0.5 text-[12.5px] text-muted">Leads to: {s.service}</div>
                 </td>
                 <td className={td}>{s.host}</td>
-                <td className={cx(td, "num whitespace-nowrap")}>{s.date}</td>
+                <td className={cx(td, "whitespace-nowrap")}>
+                  <span className="num inline-block rounded-md bg-sky-wash px-2 text-[12px] leading-[22px] font-semibold text-sky-ink">{s.date}</span>
+                </td>
                 <td className={cx(td, "num text-right")}>{s.registrations}</td>
                 <td className={cx(td, "num text-right", s.attendees === null && "text-faint")}>{s.attendees ?? "Not held yet"}</td>
                 <td className={td}>
@@ -55,7 +67,7 @@ export default function Associations() {
         </Table>
       </Section>
 
-      <Section title="Directory" aside="Whom to approach, and what each opens up" className="mt-10">
+      <Section title="Directory" aside="Whom to approach, and what each opens up" className="mt-5">
         <Table min={820}>
           <thead>
             <tr>
@@ -75,7 +87,12 @@ export default function Associations() {
                 <td className={td}>
                   <Status tone={statusTone[a.status]}>{a.status}</Status>
                 </td>
-                <td className={cx(td, "whitespace-nowrap")}>{a.owner}</td>
+                <td className={cx(td, "whitespace-nowrap")}>
+                  <span className="flex items-center gap-2">
+                    <Mono name={a.owner} size={24} round />
+                    {a.owner}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
