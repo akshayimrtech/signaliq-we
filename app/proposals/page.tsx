@@ -50,7 +50,9 @@ export default function Proposals() {
                   {p.fee === null ? "Not set" : lakh(p.fee)}
                 </div>
               </div>
-              <Status tone={p.tone}>{p.status}</Status>
+              <div>
+                <Status tone={p.tone}>{p.status}</Status>
+              </div>
               <ChevronRight size={16} className="hidden text-faint md:block" aria-hidden />
             </li>
           ))}
