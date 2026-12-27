@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/*
+  SignalIQ design tokens: "the desk".
+
+  A signal is news, so headlines and titles are set in an editorial serif.
+  Everything operational is set in a news gothic. Work is laid out as ruled
+  ledgers, not cards. A fact is never shown without a numbered source.
+
+  Navy is structure and ink. Amber marks a signal or something waiting for the
+  user. Teal marks anything verified, sourced or approved. One meaning each.
+*/
+@theme {
+  --color-ink: #0e1726;
+  --color-ink-2: #1d2a41;
+  --color-paper: #ffffff;
+  --color-wash: #f4f6f9;
+  --color-rule: #e3e7ed;
+  --color-rule-strong: #c6cdd8;
+  --color-muted: #5a6575;
+  --color-faint: #8a93a1;
+  --color-signal: #e8a33d;
+  --color-signal-wash: #fdf4e1;
+  --color-signal-ink: #8a5300;
+  --color-verified: #1f8a7d;
+  --color-verified-wash: #e4f3f0;
+  --color-verified-ink: #136457;
+  --color-alert: #b83a2b;
+  --color-alert-wash: #fbe9e5;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-paper);
+  scroll-padding-top: 24px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "lnum" 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Figures line up in ledgers and scores. */
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A source that has just been jumped to. */
+:target {
+  background: var(--color-signal-wash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
